@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_1hqom4j" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.43.1" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.8.0">
+  <bpmn:process id="credit_application" name="Обработка заявки завершена" isExecutable="true">
+    <bpmn:startEvent id="application-start" name="Заявка на кредит">
+      <bpmn:outgoing>Flow_0jpoqff</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="check-sum-gateway" name="Сумма меньше 5000 и клиент не в черном списке" default="Flow_1f64wx3">
+      <bpmn:incoming>Flow_1p8c7oo</bpmn:incoming>
+      <bpmn:outgoing>Flow_1f64wx3</bpmn:outgoing>
+      <bpmn:outgoing>Flow_13dnudq</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_0jpoqff" sourceRef="application-start" targetRef="get-list-of-services" />
+    <bpmn:sequenceFlow id="Flow_1f64wx3" name="&#62;= 5000" sourceRef="check-sum-gateway" targetRef="manual-run-application" />
+    <bpmn:userTask id="manual-run-application" name="Обработать заявку на кредит">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="application_form" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1f64wx3</bpmn:incoming>
+      <bpmn:outgoing>Flow_0sa4yrl</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_13dnudq" name="&#60; 5000" sourceRef="check-sum-gateway" targetRef="auto-run-application">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=amount &lt; 5000 and blackList = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:serviceTask id="auto-run-application" name="Автообработка заявок">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="decision" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_13dnudq</bpmn:incoming>
+      <bpmn:outgoing>Flow_1cagoll</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_1o6owf0" sourceRef="get-list-of-services" targetRef="call-services" />
+    <bpmn:businessRuleTask id="get-list-of-services" name="Определить набор сервисов">
+      <bpmn:extensionElements>
+        <zeebe:calledDecision decisionId="application" resultVariable="services" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0jpoqff</bpmn:incoming>
+      <bpmn:outgoing>Flow_1o6owf0</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:sequenceFlow id="Flow_1p8c7oo" sourceRef="call-services" targetRef="check-sum-gateway" />
+    <bpmn:serviceTask id="call-services" name="Вызвать сервисы">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="=service" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1o6owf0</bpmn:incoming>
+      <bpmn:outgoing>Flow_1p8c7oo</bpmn:outgoing>
+      <bpmn:multiInstanceLoopCharacteristics>
+        <bpmn:extensionElements>
+          <zeebe:loopCharacteristics inputCollection="=services" inputElement="service" outputCollection="results" outputElement="=result" />
+        </bpmn:extensionElements>
+      </bpmn:multiInstanceLoopCharacteristics>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_0tooqq5">
+      <bpmn:incoming>Flow_0sa4yrl</bpmn:incoming>
+      <bpmn:incoming>Flow_1cagoll</bpmn:incoming>
+      <bpmn:outgoing>Flow_09auxuv</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_0sa4yrl" sourceRef="manual-run-application" targetRef="Gateway_0tooqq5" />
+    <bpmn:sequenceFlow id="Flow_1cagoll" sourceRef="auto-run-application" targetRef="Gateway_0tooqq5" />
+    <bpmn:sequenceFlow id="Flow_09auxuv" sourceRef="Gateway_0tooqq5" targetRef="secure_check" />
+    <bpmn:callActivity id="secure_check" name="Проверка СБ">
+      <bpmn:extensionElements>
+        <zeebe:calledElement processId="securityCheck" propagateAllChildVariables="true" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_09auxuv</bpmn:incoming>
+      <bpmn:outgoing>Flow_1lv15gk</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:exclusiveGateway id="final-check-gateway" name="Проверка пройдена? (confirm = true?)" default="Flow_0fqygsy">
+      <bpmn:incoming>Flow_1lv15gk</bpmn:incoming>
+      <bpmn:outgoing>Flow_1m932if</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0fqygsy</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_1lv15gk" sourceRef="secure_check" targetRef="final-check-gateway" />
+    <bpmn:endEvent id="application-end-confirm-false">
+      <bpmn:incoming>Flow_1m932if</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1m932if" sourceRef="final-check-gateway" targetRef="application-end-confirm-false">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=confirm = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_0fqygsy" sourceRef="final-check-gateway" targetRef="final-approve-application" />
+    <bpmn:userTask id="final-approve-application" name="Обработать решение">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="application_form" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0fqygsy</bpmn:incoming>
+      <bpmn:outgoing>Flow_144zk90</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="application-end">
+      <bpmn:incoming>Flow_144zk90</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_144zk90" sourceRef="final-approve-application" targetRef="application-end" />
+    <bpmn:textAnnotation id="TextAnnotation_152xyhf">
+      <bpmn:text>Выход: Массив string = список сервисов для вызова</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_04j8818" associationDirection="None" sourceRef="get-list-of-services" targetRef="TextAnnotation_152xyhf" />
+    <bpmn:textAnnotation id="TextAnnotation_018gbmb">
+      <bpmn:text>Вход: customerType(string) - тип клиента (new, partner, existing)</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_1cxn0e7" associationDirection="None" sourceRef="get-list-of-services" targetRef="TextAnnotation_018gbmb" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="credit_application">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="application-start">
+        <dc:Bounds x="202" y="272" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="176" y="315" width="89" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0rsrrlv_di" bpmnElement="check-sum-gateway" isMarkerVisible="true">
+        <dc:Bounds x="725" y="265" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="706" y="228" width="88" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1e35909_di" bpmnElement="manual-run-application">
+        <dc:Bounds x="890" y="250" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0lwu5x7_di" bpmnElement="get-list-of-services">
+        <dc:Bounds x="310" y="250" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0z3wb60_di" bpmnElement="call-services">
+        <dc:Bounds x="530" y="250" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0tooqq5_di" bpmnElement="Gateway_0tooqq5" isMarkerVisible="true">
+        <dc:Bounds x="1105" y="265" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_15uowdg_di" bpmnElement="secure_check">
+        <dc:Bounds x="1270" y="250" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0zgvlq4_di" bpmnElement="final-check-gateway" isMarkerVisible="true">
+        <dc:Bounds x="1485" y="265" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1469" y="215" width="82" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_04yllwy_di" bpmnElement="application-end-confirm-false">
+        <dc:Bounds x="1492" y="442" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1g5qsx1_di" bpmnElement="application-end">
+        <dc:Bounds x="1872" y="272" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_06kiqhc_di" bpmnElement="final-approve-application">
+        <dc:Bounds x="1650" y="250" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_13rb7nj_di" bpmnElement="auto-run-application">
+        <dc:Bounds x="890" y="380" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_152xyhf_di" bpmnElement="TextAnnotation_152xyhf">
+        <dc:Bounds x="395" y="94" width="210" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_018gbmb_di" bpmnElement="TextAnnotation_018gbmb">
+        <dc:Bounds x="160" y="80" width="170" height="98" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0jpoqff_di" bpmnElement="Flow_0jpoqff">
+        <di:waypoint x="238" y="290" />
+        <di:waypoint x="310" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1f64wx3_di" bpmnElement="Flow_1f64wx3">
+        <di:waypoint x="775" y="290" />
+        <di:waypoint x="890" y="290" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="813" y="272" width="41" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13dnudq_di" bpmnElement="Flow_13dnudq">
+        <di:waypoint x="750" y="315" />
+        <di:waypoint x="750" y="420" />
+        <di:waypoint x="890" y="420" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="749" y="365" width="34" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1o6owf0_di" bpmnElement="Flow_1o6owf0">
+        <di:waypoint x="410" y="290" />
+        <di:waypoint x="530" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1p8c7oo_di" bpmnElement="Flow_1p8c7oo">
+        <di:waypoint x="630" y="290" />
+        <di:waypoint x="725" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_04j8818_di" bpmnElement="Association_04j8818">
+        <di:waypoint x="379" y="250" />
+        <di:waypoint x="419" y="164" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1cxn0e7_di" bpmnElement="Association_1cxn0e7">
+        <di:waypoint x="329" y="250" />
+        <di:waypoint x="274" y="178" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0sa4yrl_di" bpmnElement="Flow_0sa4yrl">
+        <di:waypoint x="990" y="290" />
+        <di:waypoint x="1105" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1cagoll_di" bpmnElement="Flow_1cagoll">
+        <di:waypoint x="990" y="420" />
+        <di:waypoint x="1130" y="420" />
+        <di:waypoint x="1130" y="315" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09auxuv_di" bpmnElement="Flow_09auxuv">
+        <di:waypoint x="1155" y="290" />
+        <di:waypoint x="1270" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1lv15gk_di" bpmnElement="Flow_1lv15gk">
+        <di:waypoint x="1370" y="290" />
+        <di:waypoint x="1485" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1m932if_di" bpmnElement="Flow_1m932if">
+        <di:waypoint x="1510" y="315" />
+        <di:waypoint x="1510" y="442" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0fqygsy_di" bpmnElement="Flow_0fqygsy">
+        <di:waypoint x="1535" y="290" />
+        <di:waypoint x="1650" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_144zk90_di" bpmnElement="Flow_144zk90">
+        <di:waypoint x="1750" y="290" />
+        <di:waypoint x="1872" y="290" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

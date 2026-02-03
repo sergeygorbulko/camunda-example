@@ -1,0 +1,7 @@
+camunda:
+  client:
+    mode: self-managed
+    auth:
+      method: none
+    grpc-address: "grpc://localhost:26500"
+    rest-address: "http://localhost:8088"

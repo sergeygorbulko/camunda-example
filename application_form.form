@@ -1,0 +1,43 @@
+{
+  "components": [
+    {
+      "label": "Имя",
+      "type": "textfield",
+      "layout": {
+        "row": "Row_0qhtbc8",
+        "columns": null
+      },
+      "id": "Field_0l7sgy4",
+      "key": "name"
+    },
+    {
+      "label": "Сумма",
+      "type": "number",
+      "layout": {
+        "row": "Row_0qhtbc8",
+        "columns": null
+      },
+      "id": "Field_0nnkrdx",
+      "key": "amount"
+    },
+    {
+      "label": "Одобренно",
+      "type": "checkbox",
+      "layout": {
+        "row": "Row_0bpa2qv",
+        "columns": null
+      },
+      "id": "Field_1nvd4bc",
+      "key": "approved"
+    }
+  ],
+  "type": "default",
+  "id": "application_form",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.8.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.43.1"
+  },
+  "schemaVersion": 19
+}
