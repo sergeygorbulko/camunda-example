@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_0ldxxvx" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.43.1" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.8.0">
+  <bpmn:process id="ReceiveMessage2Process" name="Receive Message 2" isExecutable="true">
+    <bpmn:startEvent id="Event_1grfpdh">
+      <bpmn:outgoing>Flow_0ufrvvf</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_0shmfs8" messageRef="Message_2neodha" />
+    </bpmn:startEvent>
+    <bpmn:userTask id="CheckReceivedMessageProc" name="Проверить сообщение 2">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="ReceiveMessageForm" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=messageID" target="ReceivedMessageID" />
+          <zeebe:input source="=message" target="ReceivedMessage" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0ufrvvf</bpmn:incoming>
+      <bpmn:outgoing>Flow_0rmfxze</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="Event_0zocvll">
+      <bpmn:incoming>Flow_0rmfxze</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0ufrvvf" sourceRef="Event_1grfpdh" targetRef="CheckReceivedMessageProc" />
+    <bpmn:sequenceFlow id="Flow_0rmfxze" sourceRef="CheckReceivedMessageProc" targetRef="Event_0zocvll" />
+  </bpmn:process>
+  <bpmn:message id="Message_3fqa682" name="MyMassage">
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="=messageID" />
+    </bpmn:extensionElements>
+  </bpmn:message>
+  <bpmn:message id="Message_2neodha" name="MyMessage2" />
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="ReceiveMessage2Process">
+      <bpmndi:BPMNShape id="Event_00e0kpr_di" bpmnElement="Event_1grfpdh">
+        <dc:Bounds x="152" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_15sabgi_di" bpmnElement="CheckReceivedMessageProc">
+        <dc:Bounds x="270" y="80" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0zocvll_di" bpmnElement="Event_0zocvll">
+        <dc:Bounds x="432" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0ufrvvf_di" bpmnElement="Flow_0ufrvvf">
+        <di:waypoint x="188" y="120" />
+        <di:waypoint x="270" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0rmfxze_di" bpmnElement="Flow_0rmfxze">
+        <di:waypoint x="370" y="120" />
+        <di:waypoint x="432" y="120" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

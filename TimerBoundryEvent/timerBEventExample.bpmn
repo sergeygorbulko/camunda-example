@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_1r4ckl2" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.43.1" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.8.0">
   <bpmn:process id="AuthUserLogPassCod" name="Авторизация пользователя Логин+Пароль+Код" isExecutable="true">
-    <bpmn:extensionElements />
+    <bpmn:extensionElements>
+      <zeebe:properties>
+        <zeebe:property name="Owner" value="Sergey Gorbulko" />
+      </zeebe:properties>
+    </bpmn:extensionElements>
     <bpmn:startEvent id="StartEvent_1" name="Авторизация пользователя">
       <bpmn:outgoing>Flow_0gkzxqo</bpmn:outgoing>
     </bpmn:startEvent>
@@ -10,6 +14,7 @@
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="LoginPasswordForm" />
+        <zeebe:assignmentDefinition assignee="demo" candidateUsers="demo" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0gkzxqo</bpmn:incoming>
       <bpmn:outgoing>Flow_0p3p2ea</bpmn:outgoing>
@@ -45,6 +50,7 @@
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="CodeForm" />
+        <zeebe:assignmentDefinition assignee="demo" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1uy5pxi</bpmn:incoming>
       <bpmn:outgoing>Flow_1jy5mmu</bpmn:outgoing>
@@ -128,6 +134,12 @@
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="AuthUserLogPassCod">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="172" y="442" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="155" y="485" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0q03xx5_di" bpmnElement="EnterLoginAndPassword">
         <dc:Bounds x="340" y="420" width="100" height="80" />
         <bpmndi:BPMNLabel />
@@ -161,9 +173,6 @@
           <dc:Bounds x="1167" y="623" width="66" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_150ngdn_di" bpmnElement="CheckCode">
-        <dc:Bounds x="970" y="550" width="100" height="80" />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0cv1iou_di" bpmnElement="CodeAuthIncorrect">
         <dc:Bounds x="1132" y="432" width="36" height="36" />
         <bpmndi:BPMNLabel>
@@ -176,12 +185,6 @@
           <dc:Bounds x="1269" y="510" width="81" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
-        <dc:Bounds x="172" y="442" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="155" y="485" width="70" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0zsrnv3_di" bpmnElement="Activity_0zsrnv3" isExpanded="true">
         <dc:Bounds x="505" y="80" width="630" height="200" />
         <bpmndi:BPMNLabel />
@@ -192,24 +195,20 @@
           <dc:Bounds x="541" y="205" width="88" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0gu5y39_di" bpmnElement="SendCode">
+        <dc:Bounds x="855" y="140" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_00vkfnb_di" bpmnElement="CodeSendEnd">
         <dc:Bounds x="1037" y="162" width="36" height="36" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="1017" y="205" width="76" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0gu5y39_di" bpmnElement="SendCode">
-        <dc:Bounds x="855" y="140" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1wkw4do_di" bpmnElement="GenerateCode">
         <dc:Bounds x="685" y="140" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_0wze6v8_di" bpmnElement="Flow_0wze6v8">
-        <di:waypoint x="603" y="180" />
-        <di:waypoint x="685" y="180" />
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0bt6i8y_di" bpmnElement="Flow_0bt6i8y">
         <di:waypoint x="955" y="180" />
         <di:waypoint x="1037" y="180" />
@@ -218,6 +217,13 @@
         <di:waypoint x="785" y="180" />
         <di:waypoint x="855" y="180" />
       </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0wze6v8_di" bpmnElement="Flow_0wze6v8">
+        <di:waypoint x="603" y="180" />
+        <di:waypoint x="685" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Activity_150ngdn_di" bpmnElement="CheckCode">
+        <dc:Bounds x="970" y="550" width="100" height="80" />
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_1u4u1qc_di" bpmnElement="Event_0oewa72">
         <dc:Bounds x="852" y="612" width="36" height="36" />
       </bpmndi:BPMNShape>
@@ -251,10 +257,6 @@
         <di:waypoint x="820" y="485" />
         <di:waypoint x="820" y="550" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0ixwrjk_di" bpmnElement="Flow_0ixwrjk">
-        <di:waypoint x="820" y="435" />
-        <di:waypoint x="820" y="280" />
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1jy5mmu_di" bpmnElement="Flow_1jy5mmu">
         <di:waypoint x="870" y="590" />
         <di:waypoint x="970" y="590" />
@@ -268,6 +270,10 @@
         <di:waypoint x="870" y="720" />
         <di:waypoint x="1150" y="720" />
         <di:waypoint x="1150" y="615" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0ixwrjk_di" bpmnElement="Flow_0ixwrjk">
+        <di:waypoint x="820" y="435" />
+        <di:waypoint x="820" y="280" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0758o13_di" bpmnElement="Flow_0758o13">
         <di:waypoint x="1150" y="565" />

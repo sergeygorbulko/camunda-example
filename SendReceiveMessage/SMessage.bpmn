@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_041n9gs" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.43.1" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.8.0">
+  <bpmn:process id="Process_13mkfah" name="Send Message" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_1" name="Стар отправки сообщения">
+      <bpmn:outgoing>Flow_0o4jbg6</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_0o4jbg6" sourceRef="StartEvent_1" targetRef="Activity_09l7j0a" />
+    <bpmn:sequenceFlow id="Flow_1y98g4f" sourceRef="Activity_09l7j0a" targetRef="SendMessageProcEnd" />
+    <bpmn:userTask id="Activity_09l7j0a" name="Подготовка сообщения">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="PrepareMessageForm" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0o4jbg6</bpmn:incoming>
+      <bpmn:outgoing>Flow_1y98g4f</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="SendMessageProcEnd" name="Сообщение подготовленно - Отправка сообщенния">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="sendMessage" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1y98g4f</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_02fzpel" />
+    </bpmn:endEvent>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_13mkfah">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="182" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="163" y="145" width="75" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0zd44se_di" bpmnElement="Activity_09l7j0a">
+        <dc:Bounds x="300" y="80" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_07pdydg_di" bpmnElement="SendMessageProcEnd">
+        <dc:Bounds x="462" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="443" y="145" width="77" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0o4jbg6_di" bpmnElement="Flow_0o4jbg6">
+        <di:waypoint x="218" y="120" />
+        <di:waypoint x="300" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1y98g4f_di" bpmnElement="Flow_1y98g4f">
+        <di:waypoint x="400" y="120" />
+        <di:waypoint x="462" y="120" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

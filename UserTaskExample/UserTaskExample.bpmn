@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_1xai2iq" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.43.1" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.8.0">
+  <bpmn:process id="DinnerChoiseProc" name="Что на ужин?" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_1" name="Hungry">
+      <bpmn:outgoing>Flow_0w0roqz</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_0w0roqz" sourceRef="StartEvent_1" targetRef="DinnerDecide" />
+    <bpmn:userTask id="DinnerDecide" name="Decide what&#39;s for dinner">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="MealChoiceForm" />
+        <zeebe:taskListeners>
+          <zeebe:taskListener eventType="creating" type="dinner.decide.creating" />
+          <zeebe:taskListener eventType="assigning" type="dinner.decide.assigning" />
+          <zeebe:taskListener eventType="updating" type="dinner.decide.updating" />
+          <zeebe:taskListener eventType="completing" type="dinner.decide.completing" />
+          <zeebe:taskListener eventType="canceling" type="dinner.decide.canceling" />
+        </zeebe:taskListeners>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0w0roqz</bpmn:incoming>
+      <bpmn:outgoing>Flow_0gq18y7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_1i71gnv">
+      <bpmn:incoming>Flow_0gq18y7</bpmn:incoming>
+      <bpmn:outgoing>Flow_1mi0b35</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0lbdd2j</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_0gq18y7" sourceRef="DinnerDecide" targetRef="Gateway_1i71gnv" />
+    <bpmn:sequenceFlow id="Flow_1mi0b35" sourceRef="Gateway_1i71gnv" targetRef="PrepareChicken">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=meal = "chiken"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_0lbdd2j" sourceRef="Gateway_1i71gnv" targetRef="Activity_0ecgnnu">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=meal = "salad"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:userTask id="PrepareChicken" name="Prepare chicken">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="MealChoiceForm" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1mi0b35</bpmn:incoming>
+      <bpmn:outgoing>Flow_17fcrlq</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Activity_0ecgnnu" name="Prepare salad">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="MealChoiceForm" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0lbdd2j</bpmn:incoming>
+      <bpmn:outgoing>Flow_154mf3s</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_0fm58bx">
+      <bpmn:incoming>Flow_154mf3s</bpmn:incoming>
+      <bpmn:incoming>Flow_17fcrlq</bpmn:incoming>
+      <bpmn:outgoing>Flow_0alfw83</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_154mf3s" sourceRef="Activity_0ecgnnu" targetRef="Gateway_0fm58bx" />
+    <bpmn:sequenceFlow id="Flow_17fcrlq" sourceRef="PrepareChicken" targetRef="Gateway_0fm58bx" />
+    <bpmn:endEvent id="Event_0yktezz" name="Happy">
+      <bpmn:incoming>Flow_0alfw83</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0alfw83" sourceRef="Gateway_0fm58bx" targetRef="Event_0yktezz" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="DinnerChoiseProc">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="182" y="212" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="182" y="255" width="36" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1j26vtc_di" bpmnElement="DinnerDecide">
+        <dc:Bounds x="280" y="190" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1i71gnv_di" bpmnElement="Gateway_1i71gnv" isMarkerVisible="true">
+        <dc:Bounds x="425" y="205" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_01y1rv4_di" bpmnElement="PrepareChicken">
+        <dc:Bounds x="570" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0q8wdbf_di" bpmnElement="Activity_0ecgnnu">
+        <dc:Bounds x="570" y="300" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0fm58bx_di" bpmnElement="Gateway_0fm58bx" isMarkerVisible="true">
+        <dc:Bounds x="745" y="205" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0yktezz_di" bpmnElement="Event_0yktezz">
+        <dc:Bounds x="842" y="212" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="844" y="255" width="33" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0w0roqz_di" bpmnElement="Flow_0w0roqz">
+        <di:waypoint x="218" y="230" />
+        <di:waypoint x="280" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0gq18y7_di" bpmnElement="Flow_0gq18y7">
+        <di:waypoint x="380" y="230" />
+        <di:waypoint x="425" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1mi0b35_di" bpmnElement="Flow_1mi0b35">
+        <di:waypoint x="450" y="205" />
+        <di:waypoint x="450" y="120" />
+        <di:waypoint x="570" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0lbdd2j_di" bpmnElement="Flow_0lbdd2j">
+        <di:waypoint x="450" y="255" />
+        <di:waypoint x="450" y="340" />
+        <di:waypoint x="570" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_154mf3s_di" bpmnElement="Flow_154mf3s">
+        <di:waypoint x="670" y="340" />
+        <di:waypoint x="770" y="340" />
+        <di:waypoint x="770" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17fcrlq_di" bpmnElement="Flow_17fcrlq">
+        <di:waypoint x="670" y="120" />
+        <di:waypoint x="770" y="120" />
+        <di:waypoint x="770" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0alfw83_di" bpmnElement="Flow_0alfw83">
+        <di:waypoint x="795" y="230" />
+        <di:waypoint x="842" y="230" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,34 @@
+{
+  "components": [
+    {
+      "label": "What for dinner?",
+      "values": [
+        {
+          "label": "chiken",
+          "value": "chiken"
+        },
+        {
+          "label": "salad",
+          "value": "salad"
+        }
+      ],
+      "type": "radio",
+      "layout": {
+        "row": "Row_10yuw3j",
+        "columns": null
+      },
+      "id": "Field_18n700a",
+      "key": "meal",
+      "defaultValue": "chiken"
+    }
+  ],
+  "type": "default",
+  "id": "MealChoiceForm",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.8.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.43.1"
+  },
+  "schemaVersion": 19
+}

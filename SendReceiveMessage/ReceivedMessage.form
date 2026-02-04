@@ -1,0 +1,45 @@
+{
+  "components": [
+    {
+      "label": "Message ID",
+      "type": "number",
+      "layout": {
+        "row": "Row_139giqw",
+        "columns": null
+      },
+      "id": "Field_08jsaj8",
+      "key": "ReceivedMessageID",
+      "readonly": true
+    },
+    {
+      "label": "Message",
+      "type": "textarea",
+      "layout": {
+        "row": "Row_1o9tx3e",
+        "columns": null
+      },
+      "id": "Field_182y219",
+      "key": "ReceivedMessage",
+      "readonly": true
+    },
+    {
+      "label": "Correct?",
+      "type": "checkbox",
+      "layout": {
+        "row": "Row_1iem4q7",
+        "columns": null
+      },
+      "id": "Field_0zupfrm",
+      "key": "Correct"
+    }
+  ],
+  "type": "default",
+  "id": "ReceiveMessageForm",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.8.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.43.1"
+  },
+  "schemaVersion": 19
+}
