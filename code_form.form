@@ -1,0 +1,23 @@
+{
+  "components": [
+    {
+      "label": "Code",
+      "type": "textfield",
+      "layout": {
+        "row": "Row_0luruig",
+        "columns": null
+      },
+      "id": "Field_1mifh76",
+      "key": "codeFromForm"
+    }
+  ],
+  "type": "default",
+  "id": "CodeForm",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.8.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.43.1"
+  },
+  "schemaVersion": 19
+}

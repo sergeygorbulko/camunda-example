@@ -1,0 +1,33 @@
+{
+  "components": [
+    {
+      "label": "Login",
+      "type": "textfield",
+      "layout": {
+        "row": "Row_1ygqls6",
+        "columns": null
+      },
+      "id": "Field_0hvukbn",
+      "key": "login"
+    },
+    {
+      "label": "Password",
+      "type": "textfield",
+      "layout": {
+        "row": "Row_0jzgs0a",
+        "columns": null
+      },
+      "id": "Field_1hyfg1n",
+      "key": "password"
+    }
+  ],
+  "type": "default",
+  "id": "LoginPasswordForm",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.8.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.43.1"
+  },
+  "schemaVersion": 19
+}

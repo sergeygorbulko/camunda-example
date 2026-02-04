@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_1r4ckl2" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.43.1" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.8.0">
+  <bpmn:process id="AuthUserLogPassCod" name="Авторизация пользователя Логин+Пароль+Код" isExecutable="true">
+    <bpmn:extensionElements />
+    <bpmn:startEvent id="StartEvent_1" name="Авторизация пользователя">
+      <bpmn:outgoing>Flow_0gkzxqo</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_0gkzxqo" sourceRef="StartEvent_1" targetRef="EnterLoginAndPassword" />
+    <bpmn:userTask id="EnterLoginAndPassword" name="Вводим Логин+Пароль">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="LoginPasswordForm" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0gkzxqo</bpmn:incoming>
+      <bpmn:outgoing>Flow_0p3p2ea</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_0p3p2ea" sourceRef="EnterLoginAndPassword" targetRef="CheckLoginAndPassword" />
+    <bpmn:serviceTask id="CheckLoginAndPassword" name="Проверка Логин+Пароль">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="checkLoginAndPassword" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0p3p2ea</bpmn:incoming>
+      <bpmn:outgoing>Flow_1x8b16j</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GatewayCheckLogAndPass" name="Пароль+Логин верный?" default="Flow_02e9bog">
+      <bpmn:incoming>Flow_1x8b16j</bpmn:incoming>
+      <bpmn:outgoing>Flow_05lzif8</bpmn:outgoing>
+      <bpmn:outgoing>Flow_02e9bog</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_1x8b16j" sourceRef="CheckLoginAndPassword" targetRef="GatewayCheckLogAndPass" />
+    <bpmn:endEvent id="LogAndPassNotCorrect" name="Пароль+Логин не верный">
+      <bpmn:incoming>Flow_05lzif8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_05lzif8" name="Нет" sourceRef="GatewayCheckLogAndPass" targetRef="LogAndPassNotCorrect">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=checkLogAndPass = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_02e9bog" name="Да" sourceRef="GatewayCheckLogAndPass" targetRef="ParallelTaskAuthCode" />
+    <bpmn:parallelGateway id="ParallelTaskAuthCode">
+      <bpmn:incoming>Flow_02e9bog</bpmn:incoming>
+      <bpmn:outgoing>Flow_1uy5pxi</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0ixwrjk</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:sequenceFlow id="Flow_1uy5pxi" sourceRef="ParallelTaskAuthCode" targetRef="CodeEntryByUser" />
+    <bpmn:userTask id="CodeEntryByUser" name="Ввод кода">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="CodeForm" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1uy5pxi</bpmn:incoming>
+      <bpmn:outgoing>Flow_1jy5mmu</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="Event_0oewa72" attachedToRef="CodeEntryByUser">
+      <bpmn:outgoing>Flow_01ihwso</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_10es534">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT30S</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="Flow_1jy5mmu" sourceRef="CodeEntryByUser" targetRef="CheckCode" />
+    <bpmn:exclusiveGateway id="IsCodeValid" name="Код верный?" default="Flow_0758o13">
+      <bpmn:incoming>Flow_1tz5cdf</bpmn:incoming>
+      <bpmn:incoming>Flow_01ihwso</bpmn:incoming>
+      <bpmn:outgoing>Flow_0758o13</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0c8r02o</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_1tz5cdf" sourceRef="CheckCode" targetRef="IsCodeValid" />
+    <bpmn:endEvent id="CodeAuthIncorrect" name="Не успешная авторизация по коду">
+      <bpmn:incoming>Flow_0758o13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_01ihwso" sourceRef="Event_0oewa72" targetRef="IsCodeValid" />
+    <bpmn:endEvent id="CodeAuthCorrect" name="Успешная авторизация по коду">
+      <bpmn:incoming>Flow_0c8r02o</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:subProcess id="Activity_0zsrnv3" name="Отправляем разовый код">
+      <bpmn:extensionElements>
+        <zeebe:ioMapping>
+          <zeebe:output source="=code" target="code" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0ixwrjk</bpmn:incoming>
+      <bpmn:startEvent id="CodeSendStart" name="Начало отправки кода">
+        <bpmn:outgoing>Flow_0wze6v8</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:serviceTask id="SendCode" name="Отправка кода">
+        <bpmn:extensionElements>
+          <zeebe:taskDefinition type="sendCode" />
+          <zeebe:ioMapping>
+            <zeebe:input source="=codeGenerated" target="codeGenerated" />
+            <zeebe:output source="=code" target="code" />
+          </zeebe:ioMapping>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_082t077</bpmn:incoming>
+        <bpmn:outgoing>Flow_0bt6i8y</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:endEvent id="CodeSendEnd" name="Код отправлен">
+        <bpmn:extensionElements>
+          <zeebe:ioMapping>
+            <zeebe:output source="=code" target="code" />
+          </zeebe:ioMapping>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_0bt6i8y</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_0bt6i8y" sourceRef="SendCode" targetRef="CodeSendEnd" />
+      <bpmn:sequenceFlow id="Flow_082t077" sourceRef="GenerateCode" targetRef="SendCode" />
+      <bpmn:sequenceFlow id="Flow_0wze6v8" sourceRef="CodeSendStart" targetRef="GenerateCode" />
+      <bpmn:serviceTask id="GenerateCode" name="Генерация кода">
+        <bpmn:extensionElements>
+          <zeebe:taskDefinition type="generateCode" />
+          <zeebe:ioMapping>
+            <zeebe:output source="=codeGenerated" target="codeGenerated" />
+          </zeebe:ioMapping>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_0wze6v8</bpmn:incoming>
+        <bpmn:outgoing>Flow_082t077</bpmn:outgoing>
+      </bpmn:serviceTask>
+    </bpmn:subProcess>
+    <bpmn:sequenceFlow id="Flow_0ixwrjk" sourceRef="ParallelTaskAuthCode" targetRef="Activity_0zsrnv3" />
+    <bpmn:serviceTask id="CheckCode" name="Проверка кода">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="checkCode" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1jy5mmu</bpmn:incoming>
+      <bpmn:outgoing>Flow_1tz5cdf</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_0758o13" name="Нет" sourceRef="IsCodeValid" targetRef="CodeAuthIncorrect" />
+    <bpmn:sequenceFlow id="Flow_0c8r02o" name="Да" sourceRef="IsCodeValid" targetRef="CodeAuthCorrect">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=codeValid = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="AuthUserLogPassCod">
+      <bpmndi:BPMNShape id="Activity_0q03xx5_di" bpmnElement="EnterLoginAndPassword">
+        <dc:Bounds x="340" y="420" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1tzxgi5_di" bpmnElement="CheckLoginAndPassword">
+        <dc:Bounds x="510" y="420" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1ptavfn_di" bpmnElement="GatewayCheckLogAndPass" isMarkerVisible="true">
+        <dc:Bounds x="675" y="435" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="662" y="386" width="75" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0223u7k_di" bpmnElement="LogAndPassNotCorrect">
+        <dc:Bounds x="682" y="552" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="655" y="595" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0f2sfix_di" bpmnElement="ParallelTaskAuthCode">
+        <dc:Bounds x="795" y="435" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_07do1sy_di" bpmnElement="CodeEntryByUser">
+        <dc:Bounds x="770" y="550" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_14fw0j2_di" bpmnElement="IsCodeValid" isMarkerVisible="true">
+        <dc:Bounds x="1125" y="565" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1167" y="623" width="66" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_150ngdn_di" bpmnElement="CheckCode">
+        <dc:Bounds x="970" y="550" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0cv1iou_di" bpmnElement="CodeAuthIncorrect">
+        <dc:Bounds x="1132" y="432" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1189" y="430" width="81" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1lxtu1t_di" bpmnElement="CodeAuthCorrect">
+        <dc:Bounds x="1292" y="572" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1269" y="510" width="81" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="172" y="442" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="155" y="485" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0zsrnv3_di" bpmnElement="Activity_0zsrnv3" isExpanded="true">
+        <dc:Bounds x="505" y="80" width="630" height="200" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_05drnrd_di" bpmnElement="CodeSendStart">
+        <dc:Bounds x="567" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="541" y="205" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_00vkfnb_di" bpmnElement="CodeSendEnd">
+        <dc:Bounds x="1037" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1017" y="205" width="76" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0gu5y39_di" bpmnElement="SendCode">
+        <dc:Bounds x="855" y="140" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1wkw4do_di" bpmnElement="GenerateCode">
+        <dc:Bounds x="685" y="140" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0wze6v8_di" bpmnElement="Flow_0wze6v8">
+        <di:waypoint x="603" y="180" />
+        <di:waypoint x="685" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0bt6i8y_di" bpmnElement="Flow_0bt6i8y">
+        <di:waypoint x="955" y="180" />
+        <di:waypoint x="1037" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_082t077_di" bpmnElement="Flow_082t077">
+        <di:waypoint x="785" y="180" />
+        <di:waypoint x="855" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Event_1u4u1qc_di" bpmnElement="Event_0oewa72">
+        <dc:Bounds x="852" y="612" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0gkzxqo_di" bpmnElement="Flow_0gkzxqo">
+        <di:waypoint x="208" y="460" />
+        <di:waypoint x="340" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0p3p2ea_di" bpmnElement="Flow_0p3p2ea">
+        <di:waypoint x="440" y="460" />
+        <di:waypoint x="510" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1x8b16j_di" bpmnElement="Flow_1x8b16j">
+        <di:waypoint x="610" y="460" />
+        <di:waypoint x="675" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05lzif8_di" bpmnElement="Flow_05lzif8">
+        <di:waypoint x="700" y="485" />
+        <di:waypoint x="700" y="552" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="705" y="516" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02e9bog_di" bpmnElement="Flow_02e9bog">
+        <di:waypoint x="725" y="460" />
+        <di:waypoint x="795" y="460" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="753" y="442" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1uy5pxi_di" bpmnElement="Flow_1uy5pxi">
+        <di:waypoint x="820" y="485" />
+        <di:waypoint x="820" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0ixwrjk_di" bpmnElement="Flow_0ixwrjk">
+        <di:waypoint x="820" y="435" />
+        <di:waypoint x="820" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1jy5mmu_di" bpmnElement="Flow_1jy5mmu">
+        <di:waypoint x="870" y="590" />
+        <di:waypoint x="970" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1tz5cdf_di" bpmnElement="Flow_1tz5cdf">
+        <di:waypoint x="1070" y="590" />
+        <di:waypoint x="1125" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_01ihwso_di" bpmnElement="Flow_01ihwso">
+        <di:waypoint x="870" y="648" />
+        <di:waypoint x="870" y="720" />
+        <di:waypoint x="1150" y="720" />
+        <di:waypoint x="1150" y="615" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0758o13_di" bpmnElement="Flow_0758o13">
+        <di:waypoint x="1150" y="565" />
+        <di:waypoint x="1150" y="468" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1155" y="514" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0c8r02o_di" bpmnElement="Flow_0c8r02o">
+        <di:waypoint x="1175" y="590" />
+        <di:waypoint x="1292" y="590" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1227" y="572" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
